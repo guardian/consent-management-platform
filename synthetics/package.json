@@ -9,12 +9,12 @@
 		"lint": "eslint src/**",
 		"test:dev": "node --experimental-vm-modules node_modules/jest/bin/jest.js --watch",
 		"preinstall": "npx only-allow pnpm",
-		"build": "esbuild src/index.js --bundle --platform=node --target=node20 --format=esm --external:@amzn/synthetics-playwright --outfile=dist/index.mjs",
+		"build": "esbuild src/index.js --bundle --platform=node --target=node22 --format=esm --external:@aws/synthetics-playwright --outfile=dist/index.mjs",
 		"start": "node src/localRun.js"
 	},
 	"dependencies": {
 		"@aws-sdk/client-cloudwatch": "^3.1055.0",
-		"playwright-core": "^1.56.1"
+		"playwright-core": "^1.65.2"
 	},
 	"imports": {},
 	"devDependencies": {
@@ -24,13 +24,13 @@
 		"@inquirer/prompts": "^7.8.4",
 		"@types/jest": "catalog:",
 		"@types/node": "catalog:",
-		"aws-cdk": "2.1027.0",
-		"aws-cdk-lib": "2.263.0",
+		"aws-cdk": "2.1149.0",
+		"aws-cdk-lib": "2.278.0",
 		"commander": "^13.1.0",
 		"esbuild": "0.25.4",
 		"eslint": "9.34.0",
 		"jest": "catalog:",
-		"playwright": "^1.57.0",
+		"playwright": "1.65.2",
 		"prettier": "catalog:",
 		"ts-jest": "catalog:",
 		"ts-node": "catalog:",

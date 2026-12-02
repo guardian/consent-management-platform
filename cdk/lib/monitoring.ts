@@ -74,7 +74,10 @@ export class Monitoring extends GuStack {
 				),
 			}),
 			provisionedResourceCleanup: true,
-			runtime: synthetics.Runtime.SYNTHETICS_NODEJS_PLAYWRIGHT_5_0,
+			runtime: {
+				name: 'syn-nodejs-playwright-9.1',
+				family: synthetics.RuntimeFamily.NODEJS,
+			},
 			schedule:
 				stage === 'PROD'
 					? synthetics.Schedule.rate(Duration.minutes(2))
