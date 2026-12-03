@@ -110,7 +110,7 @@ export const checkBannerButtonsAreCorrect = async (page, banner) => {
 
 		if (!(await button.isVisible())) {
 			throw new Error(
-				`Expected button "${buttonSelector}" is not visible for jurisdiction ${jurisdiction}`,
+				`Expected button "${buttonSelector}" is not visible for banner ${banner}`,
 			);
 		}
 	}
@@ -172,7 +172,7 @@ export const checkCMPIsOnPage = async (page, banner) => {
 	}
 
 	if (banner) {
-		await checkBannerButtonsAreCorrect(page);
+		await checkBannerButtonsAreCorrect(page, banner);
 	}
 
 	Log.info(`Waiting for CMP: Complete`);
