@@ -1,5 +1,11 @@
 import { Log } from "./log.js";
 
+export const TCFV2BannerType = {
+	CONSENT_OR_PAY_SIGNED_IN: "consent_or_pay_signed_in",
+	CONSENT_OR_PAY_SIGNED_OUT: "consent_or_pay_signed_out",
+	NON_ADVERTISING: "non_advertising",
+};
+
 /**
  * @summary Create a new playwright browser
  * Using chromium as the default browser
@@ -32,6 +38,90 @@ export const makeNewContext = async (browser, options = {}) => {
 export const makeNewPage = async (context, options = {}) => {
 	const page = await context.newPage(options);
 	return page;
+};
+
+/**
+ * Sets up a new page with the appropriate cookies and user login state
+ * based on the banner type.
+ *
+ * @param {*} browserType
+ * @param {*} config
+ * @param {*} bannerType
+ * @return {*}
+ */
+export const setupPage = async (browserType, config, bannerType) => {
+	Log.info("Setting up page: Start");
+	const browser = await makeNewBrowser(browserType, config.debugMode);
+	const context = await makeNewContext(browser);
+	const page = await makeNewPage(context);
+
+	if (bannerType === TCFV2BannerType.NON_ADVERTISING) {
+		await dropCookiesForNonAdvertisingBanner(page);
+	}
+
+	if (bannerType === TCFV2BannerType.CONSENT_OR_PAY_SIGNED_IN) {
+		await dropCookiesForSignedInUser(page);
+		await loginUser(page);
+	}
+
+	Log.info("Setting up page: Complete");
+
+	return {
+		page,
+		browser,
+		context,
+	};
+};
+
+const loginUser = async (page) => {
+	Log.info("Logging in user: Start");
+	const profileResponse = {
+		status: "ok",
+		userProfile: {
+			userId: "102309223",
+			displayName: "Guardian User",
+			webUrl: "https://profile.theguardian.com/user/id/102309223",
+			apiUrl: "https://discussion.guardianapis.com/discussion-api/profile/102309223",
+			avatar: "https://avatar.guim.co.uk/user/102309223",
+			secureAvatarUrl: "https://avatar.guim.co.uk/user/102309223",
+			badge: [],
+			privateFields: {
+				canPostComment: true,
+				isPremoderated: false,
+				hasCommented: false,
+			},
+		},
+	};
+
+	const idapiIdentifiersResponse = {
+		id: "000000000",
+		brazeUuid: "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
+		puzzleUuid: "aaaaaaaaaaaa",
+		googleTagId: "aaaaaaaaaaaa",
+	};
+
+	await page.route("**/user/me/identifiers", async (route) => {
+		await route.fulfill({
+			status: 200,
+			body: JSON.stringify(idapiIdentifiersResponse),
+		});
+	});
+
+	await page.route(
+		"**/profile/me?strict_sanctions_check=false",
+		async (route) => {
+			await route.fulfill({
+				status: 200,
+				body: JSON.stringify(profileResponse),
+			});
+		},
+	);
+
+	await page.route("**/signin", async (route) => {
+		await route.abort();
+	});
+
+	Log.info("Logging in user: Complete");
 };
 
 /**
