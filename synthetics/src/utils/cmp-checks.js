@@ -92,10 +92,11 @@ export const checkBannerButtonsAreCorrect = async (page, banner) => {
 				ELEMENT_ID.TCFV2_FIRST_LAYER_MANAGE_COOKIES,
 			];
 			break;
-		case BANNERS.TCFV2_ACCEPT_ALL_REJECT_SUBSCRIBE:
+		case BANNERS.TCFV2_ACCEPT_ALL_REJECT_SUBSCRIBE_SIGNED_IN:
+		case BANNERS.TCFV2_ACCEPT_ALL_REJECT_SUBSCRIBE_SIGNED_OUT:
 			expectedButtons = [
 				ELEMENT_ID.TCFV2_FIRST_LAYER_ACCEPT_ALL,
-				ELEMENT_ID.TCFV2_FIRST_LAYER_REJECT_SUBSCRIBE,
+				ELEMENT_ID.TCFV2_CORP_GB_FIRST_LAYER_REJECT_SUBSCRIBE,
 			];
 			break;
 	}
@@ -154,7 +155,8 @@ export const checkBannerReappearsWhenBackingInBrowser = async (page) => {
 };
 
 /**
- * @summary Check if the CMP is present on the page
+ * @summary Check if the CMP is present on the page and verify its buttons
+ * if a specific banner is provided
  *
  * @param {*} page
  */
@@ -178,7 +180,15 @@ export const checkCMPIsOnPage = async (page, banner) => {
 	Log.info(`Waiting for CMP: Complete`);
 };
 
+/**
+ * @summary Check the support domain for the CMP
+ *
+ * @param {*} browserType
+ * @param {*} config
+ * @param {*} banner
+ */
 export const checkSupportDomain = async (browserType, config, banner) => {
+	Log.info("Checking support domain: Start");
 	const { page, browser, context } = await setupPage(
 		browserType,
 		config,
@@ -190,7 +200,7 @@ export const checkSupportDomain = async (browserType, config, banner) => {
 	await page.close();
 	await context.close();
 	await browser.close();
-	Log.info("Start checking support domains: Complete");
+	Log.info("Checked support domain: Complete");
 };
 
 /**

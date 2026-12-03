@@ -5,7 +5,6 @@ import {
 	makeNewPage,
 	reloadPage,
 	setupPage,
-	TCFV2BannerType,
 } from "../utils/browser-utils.js";
 import {
 	clickBannerButton,
@@ -24,6 +23,7 @@ import {
 } from "../utils/cmp-checks.js";
 import {
 	BannerInteractions,
+	BANNERS,
 	CURRENCY_SYMBOLS,
 	ELEMENT_ID,
 	JURISDICTIONS,
@@ -47,7 +47,7 @@ export const mainCheck = async (browserType, config) => {
 			),
 			appendQueryParams(config.articleUrl, config),
 			BannerInteractions.ACCEPT_ALL,
-			TCFV2BannerType.CONSENT_OR_PAY_SIGNED_OUT,
+			BANNERS.TCFV2_ACCEPT_ALL_REJECT_SUBSCRIBE_SIGNED_OUT,
 		);
 		Log.line();
 	}
@@ -59,7 +59,7 @@ export const mainCheck = async (browserType, config) => {
 		appendQueryParams(config.articleUrl, config),
 		``,
 		BannerInteractions.REJECT_AND_SUBSCRIBE,
-		TCFV2BannerType.CONSENT_OR_PAY_SIGNED_OUT,
+		BANNERS.TCFV2_ACCEPT_ALL_REJECT_SUBSCRIBE_SIGNED_OUT,
 	);
 	Log.line();
 
@@ -96,7 +96,7 @@ export const mainCheck = async (browserType, config) => {
 		await checkSupportDomain(
 			browserType,
 			config,
-			TCFV2BannerType.TCFV2_ACCEPT_ALL_REJECT_ALL,
+			BANNERS.TCFV2_ACCEPT_ALL_REJECT_ALL,
 		);
 
 		Log.info("Main check for TCFV2CORP_EU: Complete");
@@ -148,13 +148,13 @@ const checkConsentOrPayFirstLayer = async (
 	bannerInteraction,
 	bannerType,
 ) => {
-	if (bannerType === TCFV2BannerType.CONSENT_OR_PAY_SIGNED_IN) {
+	if (bannerType === BANNERS.TCFV2_ACCEPT_ALL_REJECT_SUBSCRIBE_SIGNED_IN) {
 		Log.info(
 			"Checking first layer - Consent or Pay banner (signed in): Start",
 		);
 	}
 
-	if (bannerType === TCFV2BannerType.CONSENT_OR_PAY_SIGNED_OUT) {
+	if (bannerType === BANNERS.TCFV2_ACCEPT_ALL_REJECT_SUBSCRIBE_SIGNED_OUT) {
 		Log.info(
 			"Checking first layer - Consent or Pay banner (signed out): Start",
 		);
@@ -172,13 +172,13 @@ const checkConsentOrPayFirstLayer = async (
 
 	// Validate that the correct currency symbol (€) is displayed for Europe
 	if (
-		bannerType === TCFV2BannerType.CONSENT_OR_PAY_SIGNED_OUT ||
-		bannerType === TCFV2BannerType.CONSENT_OR_PAY_SIGNED_IN
+		bannerType === BANNERS.TCFV2_ACCEPT_ALL_REJECT_SUBSCRIBE_SIGNED_OUT ||
+		bannerType === BANNERS.TCFV2_ACCEPT_ALL_REJECT_SUBSCRIBE_SIGNED_IN
 	) {
 		await checkCurrencyInBanner(page, CURRENCY_SYMBOLS.EUR);
 	}
 
-	if (bannerType === TCFV2BannerType.CONSENT_OR_PAY_SIGNED_OUT) {
+	if (bannerType === BANNERS.TCFV2_ACCEPT_ALL_REJECT_SUBSCRIBE_SIGNED_OUT) {
 		await checkSignInLinkIsOnCMP(page);
 	}
 
@@ -215,13 +215,13 @@ const checkConsentOrPayFirstLayer = async (
 	await page.close();
 	await browser.close();
 
-	if (bannerType === TCFV2BannerType.CONSENT_OR_PAY_SIGNED_IN) {
+	if (bannerType === BANNERS.TCFV2_ACCEPT_ALL_REJECT_SUBSCRIBE_SIGNED_IN) {
 		Log.info(
 			"Checking first layer - Consent or Pay banner (signed in): Complete",
 		);
 	}
 
-	if (bannerType === TCFV2BannerType.CONSENT_OR_PAY_SIGNED_OUT) {
+	if (bannerType === BANNERS.TCFV2_ACCEPT_ALL_REJECT_SUBSCRIBE_SIGNED_OUT) {
 		Log.info(
 			"Checking first layer - Consent or Pay banner (signed out): Complete",
 		);
@@ -241,11 +241,11 @@ const checkConsentOrPaySecondLayer = async (
 	url,
 	bannerType,
 ) => {
-	if (bannerType === TCFV2BannerType.CONSENT_OR_PAY_SIGNED_IN) {
+	if (bannerType === BANNERS.TCFV2_ACCEPT_ALL_REJECT_SUBSCRIBE_SIGNED_IN) {
 		Log.info("checking second layer: Consent or Pay banner (signed in)");
 	}
 
-	if (bannerType === TCFV2BannerType.CONSENT_OR_PAY_SIGNED_OUT) {
+	if (bannerType === BANNERS.TCFV2_ACCEPT_ALL_REJECT_SUBSCRIBE_SIGNED_OUT) {
 		Log.info("checking second layer:  Consent or Pay banner (signed out)");
 	}
 
@@ -281,13 +281,13 @@ const checkConsentOrPaySecondLayer = async (
 	await page.close();
 	await browser.close();
 
-	if (bannerType === TCFV2BannerType.CONSENT_OR_PAY_SIGNED_IN) {
+	if (bannerType === BANNERS.TCFV2_ACCEPT_ALL_REJECT_SUBSCRIBE_SIGNED_IN) {
 		Log.info(
 			"Checking second layer - Consent or Pay banner (signed in): Complete",
 		);
 	}
 
-	if (bannerType === TCFV2BannerType.CONSENT_OR_PAY_SIGNED_OUT) {
+	if (bannerType === BANNERS.TCFV2_ACCEPT_ALL_REJECT_SUBSCRIBE_SIGNED_OUT) {
 		Log.info(
 			"Checking second layer - Consent or Pay banner (signed out): Complete",
 		);
@@ -306,7 +306,7 @@ const checkNonAdvertisingBanner = async (
 	const { browser, page, context } = await setupPage(
 		browserType,
 		config,
-		TCFV2BannerType.NON_ADVERTISING,
+		BANNERS.TCFV2_ACCEPT_ALL_REJECT_ALL,
 	);
 
 	await loadPage(page, url);
@@ -344,7 +344,7 @@ const checkNonAdvertisingBanner = async (
 			context,
 			config,
 			nextUrl,
-			TCFV2BannerType.NON_ADVERTISING,
+			BANNERS.TCFV2_ACCEPT_ALL_REJECT_ALL,
 		);
 	}
 
@@ -385,13 +385,13 @@ const checkSubsequentPage = async (context, config, url, bannerType) => {
 	await checkCMPIsNotVisible(page);
 
 	switch (bannerType) {
-		case TCFV2BannerType.CONSENT_OR_PAY_SIGNED_IN:
+		case BANNERS.TCFV2_ACCEPT_ALL_REJECT_SUBSCRIBE_SIGNED_IN:
 			await isUsingPersonalisedAds(page);
 			break;
-		case TCFV2BannerType.CONSENT_OR_PAY_SIGNED_OUT:
+		case BANNERS.TCFV2_ACCEPT_ALL_REJECT_SUBSCRIBE_SIGNED_OUT:
 			await isUsingPersonalisedAds(page);
 			break;
-		case TCFV2BannerType.NON_ADVERTISING:
+		case BANNERS.TCFV2_ACCEPT_ALL_REJECT_ALL:
 			await isUsingNonPersonalisedAds(page, config.stage);
 			break;
 	}

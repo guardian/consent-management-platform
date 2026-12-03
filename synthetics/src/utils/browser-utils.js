@@ -1,10 +1,5 @@
+import { BANNERS } from "./constants.js";
 import { Log } from "./log.js";
-
-export const TCFV2BannerType = {
-	CONSENT_OR_PAY_SIGNED_IN: "consent_or_pay_signed_in",
-	CONSENT_OR_PAY_SIGNED_OUT: "consent_or_pay_signed_out",
-	NON_ADVERTISING: "non_advertising",
-};
 
 /**
  * @summary Create a new playwright browser
@@ -55,11 +50,11 @@ export const setupPage = async (browserType, config, bannerType) => {
 	const context = await makeNewContext(browser);
 	const page = await makeNewPage(context);
 
-	if (bannerType === TCFV2BannerType.NON_ADVERTISING) {
+	if (bannerType === BANNERS.TCFV2_ACCEPT_ALL_REJECT_ALL) {
 		await dropCookiesForNonAdvertisingBanner(page);
 	}
 
-	if (bannerType === TCFV2BannerType.CONSENT_OR_PAY_SIGNED_IN) {
+	if (bannerType === BANNERS.TCFV2_ACCEPT_ALL_REJECT_SUBSCRIBE_SIGNED_IN) {
 		await dropCookiesForSignedInUser(page);
 		await loginUser(page);
 	}
