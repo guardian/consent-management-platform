@@ -117,7 +117,7 @@ export const clickBannerButton = async (
 			buttonId = ELEMENT_ID.TCFV2_CORP_GB_FIRST_LAYER_REJECT_SUBSCRIBE;
 			break;
 		case BannerInteractions.CONTINUE:
-			buttonId = ELEMENT_ID.US_CONFIRM;
+			buttonId = ELEMENT_ID.US_CONTINUE;
 			break;
 		case BannerInteractions.REJECT_ALL:
 			buttonId = ELEMENT_ID.TCFV2_FIRST_LAYER_REJECT_ALL;

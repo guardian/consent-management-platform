@@ -8,6 +8,7 @@ import {
 	makeNewContext,
 	makeNewPage,
 	reloadPage,
+	setupPage,
 } from "../utils/browser-utils.js";
 import {
 	clickBannerButton,
@@ -18,6 +19,7 @@ import {
 	checkCMPIsNotVisible,
 	checkCMPIsOnPage,
 	checkCurrencyInBanner,
+	checkSupportDomain,
 	checkTopAdDidNotLoad,
 	checkWasRedirectedToGuardianLite,
 	isUsingNonPersonalisedAds,
@@ -25,6 +27,7 @@ import {
 } from "../utils/cmp-checks.js";
 import {
 	BannerInteractions,
+	BANNERS,
 	CURRENCY_SYMBOLS,
 	ELEMENT_ID,
 	JURISDICTIONS,
@@ -98,6 +101,12 @@ export const mainCheck = async (browserType, config) => {
 			),
 			appendQueryParams(config.articleUrl, config),
 			BannerInteractions.REJECT_AND_SUBSCRIBE,
+		);
+
+		await checkSupportDomain(
+			browserType,
+			config,
+			BANNERS.TCFV2_ACCEPT_ALL_REJECT_ALL,
 		);
 
 		Log.info("Main check for TCFV2CORP_GB: Complete");
@@ -406,85 +415,6 @@ const checkSubsequentPage = async (context, config, url, bannerType) => {
 	]);
 	await page.close();
 	Log.info(`Checking subsequent Page URL: ${url} Complete`);
-};
-
-/**
- * Checks that ads load correctly for the first time a user goes to
- * the site, with respect to and interaction with the CMP.
- */
-const setupPage = async (browserType, config, bannerType) => {
-	Log.info("Setting up page: Start");
-	const browser = await makeNewBrowser(browserType, config.debugMode);
-	const context = await makeNewContext(browser);
-	const page = await makeNewPage(context);
-
-	if (bannerType === BannerType.NON_ADVERTISING) {
-		await dropCookiesForNonAdvertisingBanner(page);
-	}
-
-	if (bannerType === BannerType.CONSENT_OR_PAY_SIGNED_IN) {
-		await dropCookiesForSignedInUser(page);
-		await loginUser(page);
-	}
-
-	Log.info("Setting up page: Complete");
-
-	return {
-		page,
-		browser,
-		context,
-	};
-};
-
-const loginUser = async (page) => {
-	Log.info("Logging in user: Start");
-	const profileResponse = {
-		status: "ok",
-		userProfile: {
-			userId: "102309223",
-			displayName: "Guardian User",
-			webUrl: "https://profile.theguardian.com/user/id/102309223",
-			apiUrl: "https://discussion.guardianapis.com/discussion-api/profile/102309223",
-			avatar: "https://avatar.guim.co.uk/user/102309223",
-			secureAvatarUrl: "https://avatar.guim.co.uk/user/102309223",
-			badge: [],
-			privateFields: {
-				canPostComment: true,
-				isPremoderated: false,
-				hasCommented: false,
-			},
-		},
-	};
-
-	const idapiIdentifiersResponse = {
-		id: "000000000",
-		brazeUuid: "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
-		puzzleUuid: "aaaaaaaaaaaa",
-		googleTagId: "aaaaaaaaaaaa",
-	};
-
-	await page.route("**/user/me/identifiers", async (route) => {
-		await route.fulfill({
-			status: 200,
-			body: JSON.stringify(idapiIdentifiersResponse),
-		});
-	});
-
-	await page.route(
-		"**/profile/me?strict_sanctions_check=false",
-		async (route) => {
-			await route.fulfill({
-				status: 200,
-				body: JSON.stringify(profileResponse),
-			});
-		},
-	);
-
-	await page.route("**/signin", async (route) => {
-		await route.abort();
-	});
-
-	Log.info("Logging in user: Complete");
 };
 
 /**
