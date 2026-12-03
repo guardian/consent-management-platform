@@ -94,8 +94,8 @@ export const checkBannerButtonsAreCorrect = async (page, banner) => {
 			break;
 		case BANNERS.TCFV2_ACCEPT_ALL_REJECT_SUBSCRIBE:
 			expectedButtons = [
-				ELEMENT_ID.US_CONTINUE,
-				ELEMENT_ID.TCFV2_CORP_GB_FIRST_LAYER_REJECT_SUBSCRIBE,
+				ELEMENT_ID.TCFV2_FIRST_LAYER_ACCEPT_ALL,
+				ELEMENT_ID.TCFV2_FIRST_LAYER_REJECT_SUBSCRIBE,
 			];
 			break;
 	}

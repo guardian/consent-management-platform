@@ -16,6 +16,7 @@ import {
 	checkCMPIsNotVisible,
 	checkCMPIsOnPage,
 	checkCurrencyInBanner,
+	checkSupportDomain,
 	checkTopAdDidNotLoad,
 	checkWasRedirectedToGuardianLite,
 	isUsingNonPersonalisedAds,
@@ -90,6 +91,12 @@ export const mainCheck = async (browserType, config) => {
 			),
 			appendQueryParams(config.articleUrl, config),
 			BannerInteractions.REJECT_AND_SUBSCRIBE,
+		);
+
+		await checkSupportDomain(
+			browserType,
+			config,
+			TCFV2BannerType.TCFV2_ACCEPT_ALL_REJECT_ALL,
 		);
 
 		Log.info("Main check for TCFV2CORP_EU: Complete");

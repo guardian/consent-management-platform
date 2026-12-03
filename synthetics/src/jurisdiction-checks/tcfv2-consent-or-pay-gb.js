@@ -18,6 +18,7 @@ import {
 	checkCMPIsNotVisible,
 	checkCMPIsOnPage,
 	checkCurrencyInBanner,
+	checkSupportDomain,
 	checkTopAdDidNotLoad,
 	checkWasRedirectedToGuardianLite,
 	isUsingNonPersonalisedAds,
@@ -25,6 +26,7 @@ import {
 } from "../utils/cmp-checks.js";
 import {
 	BannerInteractions,
+	BANNERS,
 	CURRENCY_SYMBOLS,
 	ELEMENT_ID,
 	JURISDICTIONS,
@@ -98,6 +100,12 @@ export const mainCheck = async (browserType, config) => {
 			),
 			appendQueryParams(config.articleUrl, config),
 			BannerInteractions.REJECT_AND_SUBSCRIBE,
+		);
+
+		await checkSupportDomain(
+			browserType,
+			config,
+			BANNERS.TCFV2_ACCEPT_ALL_REJECT_ALL,
 		);
 
 		Log.info("Main check for TCFV2CORP_GB: Complete");
