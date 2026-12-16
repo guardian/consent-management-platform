@@ -1,11 +1,7 @@
 import {
 	clearCookies,
 	clearLocalStorage,
-	dropCookiesForNonAdvertisingBanner,
-	dropCookiesForSignedInUser,
 	loadPage,
-	makeNewBrowser,
-	makeNewContext,
 	makeNewPage,
 	reloadPage,
 	setupPage,
