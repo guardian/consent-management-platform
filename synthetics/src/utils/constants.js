@@ -7,6 +7,17 @@ export const JURISDICTIONS = {
 	AUS: "aus",
 };
 
+export const BANNERS = {
+	TCFV2_ACCEPT_ALL_REJECT_ALL: "TCFV2_ACCEPT_ALL_REJECT_ALL",
+	TCFV2_ACCEPT_ALL_REJECT_SUBSCRIBE_SIGNED_IN:
+		"TCFV2_ACCEPT_ALL_REJECT_SUBSCRIBE_SIGNED_IN",
+	TCFV2_ACCEPT_ALL_REJECT_SUBSCRIBE_SIGNED_OUT:
+		"TCFV2_ACCEPT_ALL_REJECT_SUBSCRIBE_SIGNED_OUT",
+	USNAT_CIPA_DNS: "USNAT_CIPA",
+	USNAT_NO_CIPA: "USNAT_NO_CIPA",
+	AUS_CONTINUE: "AUS_CONTINUE",
+};
+
 export const STAGES = {
 	PROD: "prod",
 	CODE: "code",
@@ -47,9 +58,10 @@ export const ELEMENT_ID = {
 	TCFV2_SECOND_LAYER_SRC: "message_id=106842",
 	AUS_SECOND_LAYER_SRC: "message_id=1349649",
 	CCPA_DO_NOT_SELL_BUTTON: "div.message-component > button.sp_choice_type_13",
-	US_CONFIRM: "div.message-component > button.sp_choice_type_11",
+	US_CONTINUE: "div.message-component > button.sp_choice_type_11",
 	TCFV2_SECOND_LAYER_REJECT_ALL: "button.sp_choice_type_REJECT_ALL",
 	TCFV2_SECOND_LAYER_ACCEPT_ALL: "button.sp_choice_type_ACCEPT_ALL",
+	AUS_CONTINUE: "button.sp_choice_type_11",
 	AUS_SECOND_LAYER_SAVE_AND_EXIT: "button.sp_choice_type_SE",
 	AUS_SECOND_LAYER_CANCEL: "button.sp_choice_type_2",
 	AMP_CMP_CONTAINER: ".i-amphtml-consent-ui-fill",

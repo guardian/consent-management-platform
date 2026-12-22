@@ -4,6 +4,8 @@ import {
 	ConfigArticleUrl,
 	ConfigBuilder,
 	ConfigFrontUrl,
+	ConfigManageUrl,
+	ConfigSupportUrl,
 	IframeDomainUrl,
 	IframeDomainUrlSecondLayer,
 } from "./config-builder";
@@ -34,6 +36,8 @@ describe("ConfigBuilder", () => {
 				ampArticle: ConfigAMPArticleURl.CODE,
 				iframeDomainUrl: IframeDomainUrl.CODE,
 				iframeDomainUrlSecondLayer: IframeDomainUrlSecondLayer.CODE,
+				supportUrl: ConfigSupportUrl.CODE,
+				manageUrl: ConfigManageUrl.CODE,
 				checkFunction: expect.any(Function),
 			});
 		});

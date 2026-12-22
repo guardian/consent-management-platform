@@ -18,6 +18,8 @@ export class ConfigBuilder {
 			frontUrl: this.getFrontUrl(stage),
 			articleUrl: this.getArticleUrl(stage),
 			ampArticle: this.getAMPArticleUrl(stage),
+			supportUrl: this.getSupportDomainUrl(stage),
+			manageUrl: this.getManageDomainUrl(stage),
 			iframeDomainUrl: this.getIframeDomainUrl(stage),
 			iframeDomainUrlSecondLayer:
 				this.getIframeDomainUrlSecondLayer(stage),
@@ -65,6 +67,29 @@ export class ConfigBuilder {
 				return ConfigAMPArticleURl.CODE;
 		}
 	}
+
+	static getSupportDomainUrl(stage) {
+		switch (stage) {
+			case STAGES.PROD:
+				return ConfigSupportUrl.PROD;
+			case STAGES.CODE:
+				return ConfigSupportUrl.CODE;
+			case STAGES.LOCAL:
+				return ConfigSupportUrl.LOCAL;
+		}
+	}
+
+	static getManageDomainUrl(stage) {
+		switch (stage) {
+			case STAGES.PROD:
+				return ConfigManageUrl.PROD;
+			case STAGES.CODE:
+				return ConfigManageUrl.CODE;
+			case STAGES.LOCAL:
+				return ConfigManageUrl.LOCAL;
+		}
+	}
+	Ì;
 
 	static getIframeDomainUrl(stage) {
 		switch (stage) {
@@ -120,6 +145,18 @@ export const ConfigArticleUrl = {
 	PROD: "https://www.theguardian.com/food/2020/dec/16/how-to-make-the-perfect-vegetarian-sausage-rolls-recipe-felicity-cloake",
 	CODE: "https://m.code.dev-theguardian.com/food/2020/dec/16/how-to-make-the-perfect-vegetarian-sausage-rolls-recipe-felicity-cloake",
 	LOCAL: `${localBaseURL}/food/2020/dec/16/how-to-make-the-perfect-vegetarian-sausage-rolls-recipe-felicity-cloake`,
+};
+
+export const ConfigSupportUrl = {
+	PROD: "https://support.theguardian.com",
+	CODE: "https://support.code.dev-theguardian.com",
+	LOCAL: "http://support.thegulocal.com",
+};
+
+export const ConfigManageUrl = {
+	PROD: "https://manage.theguardian.com",
+	CODE: "https://manage.code.dev-theguardian.com",
+	LOCAL: "http://manage.thegulocal.com",
 };
 
 export const ConfigFrontUrl = {

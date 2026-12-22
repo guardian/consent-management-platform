@@ -2,8 +2,9 @@ import {
 	loadPage,
 	makePlaywrightResources,
 	reloadPage,
+	setupPage,
 } from "./browser-utils.js";
-import { CURRENCY_SYMBOLS, ELEMENT_ID } from "./constants.js";
+import { BANNERS, CURRENCY_SYMBOLS, ELEMENT_ID } from "./constants.js";
 import { Log } from "./log.js";
 
 /**
@@ -66,7 +67,60 @@ const checkGPCBannerIsPresent = async (page) => {
 };
 
 /**
- * @summary This checks that the user was redirected to the guardian ad lite page
+ * This checks the appropriate buttons are loaded fo pr each banner.
+ *
+ * @param {*} page
+ * @param {*} banner
+ */
+export const checkBannerButtonsAreCorrect = async (page, banner) => {
+	Log.info(`Checking banner buttons are correct for ${banner}: Start`);
+	let expectedButtons = [];
+
+	switch (banner) {
+		case BANNERS.AUS_CONTINUE:
+			expectedButtons = [ELEMENT_ID.AUS_CONTINUE];
+			break;
+		case BANNERS.USNAT_CIPA_DNS:
+			expectedButtons = [ELEMENT_ID.US_CONTINUE];
+			break;
+		case BANNERS.USNAT_NO_CIPA:
+			break;
+		case BANNERS.TCFV2_ACCEPT_ALL_REJECT_ALL:
+			expectedButtons = [
+				ELEMENT_ID.TCFV2_FIRST_LAYER_ACCEPT_ALL,
+				ELEMENT_ID.TCFV2_FIRST_LAYER_REJECT_ALL,
+				ELEMENT_ID.TCFV2_FIRST_LAYER_MANAGE_COOKIES,
+			];
+			break;
+		case BANNERS.TCFV2_ACCEPT_ALL_REJECT_SUBSCRIBE_SIGNED_IN:
+		case BANNERS.TCFV2_ACCEPT_ALL_REJECT_SUBSCRIBE_SIGNED_OUT:
+			expectedButtons = [
+				ELEMENT_ID.TCFV2_FIRST_LAYER_ACCEPT_ALL,
+				ELEMENT_ID.TCFV2_CORP_GB_FIRST_LAYER_REJECT_SUBSCRIBE,
+			];
+			break;
+	}
+
+	// Verify each button is present and visible
+	for (const buttonSelector of expectedButtons) {
+		const button = page
+			.frameLocator(ELEMENT_ID.CMP_CONTAINER)
+			.locator(buttonSelector);
+
+		await button.waitFor();
+
+		if (!(await button.isVisible())) {
+			throw new Error(
+				`Expected button "${buttonSelector}" is not visible for banner ${banner}`,
+			);
+		}
+	}
+
+	Log.info(`Checking banner buttons are correct for ${banner}: Complete`);
+};
+
+/**
+ * @summary This checks that the user was redirected to the guardian ad lite page and the banner wasn't loaded.
  *
  * @param  page
  */
@@ -74,8 +128,9 @@ export const checkWasRedirectedToGuardianLite = async (page) => {
 	Log.info(
 		"Checking that the user was redirected to the guardian ad lite page: Start",
 	);
-	// ********************* THE EURO AD-LITE PAGE DOESN'T YET EXIST
 	await page.waitForURL("**/guardian-ad-lite?returnAddress=*");
+	await checkCMPIsNotVisible(page);
+
 	Log.info(page); // temporarily included to remove the lint error
 	Log.info(
 		"Checked that the user was redirected to the guardian ad lite page: Complete",
@@ -100,11 +155,12 @@ export const checkBannerReappearsWhenBackingInBrowser = async (page) => {
 };
 
 /**
- * @summary Check if the CMP is present on the page
+ * @summary Check if the CMP is present on the page and verify its buttons
+ * if a specific banner is provided
  *
  * @param {*} page
  */
-export const checkCMPIsOnPage = async (page) => {
+export const checkCMPIsOnPage = async (page, banner) => {
 	Log.info(`Waiting for CMP: Start`);
 
 	const cmpl = page.locator(ELEMENT_ID.CMP_CONTAINER);
@@ -117,7 +173,34 @@ export const checkCMPIsOnPage = async (page) => {
 		throw Error("CMP is not present on page");
 	}
 
+	if (banner) {
+		await checkBannerButtonsAreCorrect(page, banner);
+	}
+
 	Log.info(`Waiting for CMP: Complete`);
+};
+
+/**
+ * @summary Check the support domain for the CMP
+ *
+ * @param {*} browserType
+ * @param {*} config
+ * @param {*} banner
+ */
+export const checkSupportDomain = async (browserType, config, banner) => {
+	Log.info("Checking support domain: Start");
+	const { page, browser, context } = await setupPage(
+		browserType,
+		config,
+		banner,
+	);
+	await loadPage(page, config.supportUrl);
+	await checkCMPIsOnPage(page, banner);
+
+	await page.close();
+	await context.close();
+	await browser.close();
+	Log.info("Checked support domain: Complete");
 };
 
 /**

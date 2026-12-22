@@ -1,13 +1,10 @@
 import {
 	clearCookies,
 	clearLocalStorage,
-	dropCookiesForNonAdvertisingBanner,
-	dropCookiesForSignedInUser,
 	loadPage,
-	makeNewBrowser,
-	makeNewContext,
 	makeNewPage,
 	reloadPage,
+	setupPage,
 } from "../utils/browser-utils.js";
 import {
 	clickBannerButton,
@@ -18,6 +15,7 @@ import {
 	checkCMPIsNotVisible,
 	checkCMPIsOnPage,
 	checkCurrencyInBanner,
+	checkSupportDomain,
 	checkTopAdDidNotLoad,
 	checkWasRedirectedToGuardianLite,
 	isUsingNonPersonalisedAds,
@@ -25,6 +23,7 @@ import {
 } from "../utils/cmp-checks.js";
 import {
 	BannerInteractions,
+	BANNERS,
 	CURRENCY_SYMBOLS,
 	ELEMENT_ID,
 	JURISDICTIONS,
@@ -32,12 +31,6 @@ import {
 } from "../utils/constants.js";
 import { Log } from "../utils/log.js";
 import { appendQueryParams, constructFrontsUrl } from "../utils/url-builder.js";
-
-const BannerType = {
-	CONSENT_OR_PAY_SIGNED_IN: "consent_or_pay_signed_in",
-	CONSENT_OR_PAY_SIGNED_OUT: "consent_or_pay_signed_out",
-	NON_ADVERTISING: "non_advertising",
-};
 
 export const mainCheck = async (browserType, config) => {
 	Log.info("Main check for TCFV2CORP_EU: Start");
@@ -54,7 +47,7 @@ export const mainCheck = async (browserType, config) => {
 			),
 			appendQueryParams(config.articleUrl, config),
 			BannerInteractions.ACCEPT_ALL,
-			BannerType.CONSENT_OR_PAY_SIGNED_OUT,
+			BANNERS.TCFV2_ACCEPT_ALL_REJECT_SUBSCRIBE_SIGNED_OUT,
 		);
 		Log.line();
 	}
@@ -66,7 +59,7 @@ export const mainCheck = async (browserType, config) => {
 		appendQueryParams(config.articleUrl, config),
 		``,
 		BannerInteractions.REJECT_AND_SUBSCRIBE,
-		BannerType.CONSENT_OR_PAY_SIGNED_OUT,
+		BANNERS.TCFV2_ACCEPT_ALL_REJECT_SUBSCRIBE_SIGNED_OUT,
 	);
 	Log.line();
 
@@ -98,6 +91,12 @@ export const mainCheck = async (browserType, config) => {
 			),
 			appendQueryParams(config.articleUrl, config),
 			BannerInteractions.REJECT_AND_SUBSCRIBE,
+		);
+
+		await checkSupportDomain(
+			browserType,
+			config,
+			BANNERS.TCFV2_ACCEPT_ALL_REJECT_ALL,
 		);
 
 		Log.info("Main check for TCFV2CORP_EU: Complete");
@@ -149,13 +148,13 @@ const checkConsentOrPayFirstLayer = async (
 	bannerInteraction,
 	bannerType,
 ) => {
-	if (bannerType === BannerType.CONSENT_OR_PAY_SIGNED_IN) {
+	if (bannerType === BANNERS.TCFV2_ACCEPT_ALL_REJECT_SUBSCRIBE_SIGNED_IN) {
 		Log.info(
 			"Checking first layer - Consent or Pay banner (signed in): Start",
 		);
 	}
 
-	if (bannerType === BannerType.CONSENT_OR_PAY_SIGNED_OUT) {
+	if (bannerType === BANNERS.TCFV2_ACCEPT_ALL_REJECT_SUBSCRIBE_SIGNED_OUT) {
 		Log.info(
 			"Checking first layer - Consent or Pay banner (signed out): Start",
 		);
@@ -173,13 +172,13 @@ const checkConsentOrPayFirstLayer = async (
 
 	// Validate that the correct currency symbol (€) is displayed for Europe
 	if (
-		bannerType === BannerType.CONSENT_OR_PAY_SIGNED_OUT ||
-		bannerType === BannerType.CONSENT_OR_PAY_SIGNED_IN
+		bannerType === BANNERS.TCFV2_ACCEPT_ALL_REJECT_SUBSCRIBE_SIGNED_OUT ||
+		bannerType === BANNERS.TCFV2_ACCEPT_ALL_REJECT_SUBSCRIBE_SIGNED_IN
 	) {
 		await checkCurrencyInBanner(page, CURRENCY_SYMBOLS.EUR);
 	}
 
-	if (bannerType === BannerType.CONSENT_OR_PAY_SIGNED_OUT) {
+	if (bannerType === BANNERS.TCFV2_ACCEPT_ALL_REJECT_SUBSCRIBE_SIGNED_OUT) {
 		await checkSignInLinkIsOnCMP(page);
 	}
 
@@ -216,13 +215,13 @@ const checkConsentOrPayFirstLayer = async (
 	await page.close();
 	await browser.close();
 
-	if (bannerType === BannerType.CONSENT_OR_PAY_SIGNED_IN) {
+	if (bannerType === BANNERS.TCFV2_ACCEPT_ALL_REJECT_SUBSCRIBE_SIGNED_IN) {
 		Log.info(
 			"Checking first layer - Consent or Pay banner (signed in): Complete",
 		);
 	}
 
-	if (bannerType === BannerType.CONSENT_OR_PAY_SIGNED_OUT) {
+	if (bannerType === BANNERS.TCFV2_ACCEPT_ALL_REJECT_SUBSCRIBE_SIGNED_OUT) {
 		Log.info(
 			"Checking first layer - Consent or Pay banner (signed out): Complete",
 		);
@@ -242,11 +241,11 @@ const checkConsentOrPaySecondLayer = async (
 	url,
 	bannerType,
 ) => {
-	if (bannerType === BannerType.CONSENT_OR_PAY_SIGNED_IN) {
+	if (bannerType === BANNERS.TCFV2_ACCEPT_ALL_REJECT_SUBSCRIBE_SIGNED_IN) {
 		Log.info("checking second layer: Consent or Pay banner (signed in)");
 	}
 
-	if (bannerType === BannerType.CONSENT_OR_PAY_SIGNED_OUT) {
+	if (bannerType === BANNERS.TCFV2_ACCEPT_ALL_REJECT_SUBSCRIBE_SIGNED_OUT) {
 		Log.info("checking second layer:  Consent or Pay banner (signed out)");
 	}
 
@@ -282,13 +281,13 @@ const checkConsentOrPaySecondLayer = async (
 	await page.close();
 	await browser.close();
 
-	if (bannerType === BannerType.CONSENT_OR_PAY_SIGNED_IN) {
+	if (bannerType === BANNERS.TCFV2_ACCEPT_ALL_REJECT_SUBSCRIBE_SIGNED_IN) {
 		Log.info(
 			"Checking second layer - Consent or Pay banner (signed in): Complete",
 		);
 	}
 
-	if (bannerType === BannerType.CONSENT_OR_PAY_SIGNED_OUT) {
+	if (bannerType === BANNERS.TCFV2_ACCEPT_ALL_REJECT_SUBSCRIBE_SIGNED_OUT) {
 		Log.info(
 			"Checking second layer - Consent or Pay banner (signed out): Complete",
 		);
@@ -307,7 +306,7 @@ const checkNonAdvertisingBanner = async (
 	const { browser, page, context } = await setupPage(
 		browserType,
 		config,
-		BannerType.NON_ADVERTISING,
+		BANNERS.TCFV2_ACCEPT_ALL_REJECT_ALL,
 	);
 
 	await loadPage(page, url);
@@ -345,7 +344,7 @@ const checkNonAdvertisingBanner = async (
 			context,
 			config,
 			nextUrl,
-			BannerType.NON_ADVERTISING,
+			BANNERS.TCFV2_ACCEPT_ALL_REJECT_ALL,
 		);
 	}
 
@@ -386,13 +385,13 @@ const checkSubsequentPage = async (context, config, url, bannerType) => {
 	await checkCMPIsNotVisible(page);
 
 	switch (bannerType) {
-		case BannerType.CONSENT_OR_PAY_SIGNED_IN:
+		case BANNERS.TCFV2_ACCEPT_ALL_REJECT_SUBSCRIBE_SIGNED_IN:
 			await isUsingPersonalisedAds(page);
 			break;
-		case BannerType.CONSENT_OR_PAY_SIGNED_OUT:
+		case BANNERS.TCFV2_ACCEPT_ALL_REJECT_SUBSCRIBE_SIGNED_OUT:
 			await isUsingPersonalisedAds(page);
 			break;
-		case BannerType.NON_ADVERTISING:
+		case BANNERS.TCFV2_ACCEPT_ALL_REJECT_ALL:
 			await isUsingNonPersonalisedAds(page, config.stage);
 			break;
 	}
@@ -407,85 +406,6 @@ const checkSubsequentPage = async (context, config, url, bannerType) => {
 	]);
 	await page.close();
 	Log.info(`Checking subsequent Page URL: ${url} Complete`);
-};
-
-/**
- * Checks that ads load correctly for the first time a user goes to
- * the site, with respect to and interaction with the CMP.
- */
-const setupPage = async (browserType, config, bannerType) => {
-	Log.info("Setting up page: Start");
-	const browser = await makeNewBrowser(browserType, config.debugMode);
-	const context = await makeNewContext(browser);
-	const page = await makeNewPage(context);
-
-	if (bannerType === BannerType.NON_ADVERTISING) {
-		await dropCookiesForNonAdvertisingBanner(page);
-	}
-
-	if (bannerType === BannerType.CONSENT_OR_PAY_SIGNED_IN) {
-		await dropCookiesForSignedInUser(page);
-		await loginUser(page);
-	}
-
-	Log.info("Setting up page: Complete");
-
-	return {
-		page,
-		browser,
-		context,
-	};
-};
-
-const loginUser = async (page) => {
-	Log.info("Logging in user: Start");
-	const profileResponse = {
-		status: "ok",
-		userProfile: {
-			userId: "102309223",
-			displayName: "Guardian User",
-			webUrl: "https://profile.theguardian.com/user/id/102309223",
-			apiUrl: "https://discussion.guardianapis.com/discussion-api/profile/102309223",
-			avatar: "https://avatar.guim.co.uk/user/102309223",
-			secureAvatarUrl: "https://avatar.guim.co.uk/user/102309223",
-			badge: [],
-			privateFields: {
-				canPostComment: true,
-				isPremoderated: false,
-				hasCommented: false,
-			},
-		},
-	};
-
-	const idapiIdentifiersResponse = {
-		id: "000000000",
-		brazeUuid: "aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa",
-		puzzleUuid: "aaaaaaaaaaaa",
-		googleTagId: "aaaaaaaaaaaa",
-	};
-
-	await page.route("**/user/me/identifiers", async (route) => {
-		await route.fulfill({
-			status: 200,
-			body: JSON.stringify(idapiIdentifiersResponse),
-		});
-	});
-
-	await page.route(
-		"**/profile/me?strict_sanctions_check=false",
-		async (route) => {
-			await route.fulfill({
-				status: 200,
-				body: JSON.stringify(profileResponse),
-			});
-		},
-	);
-
-	await page.route("**/signin", async (route) => {
-		await route.abort();
-	});
-
-	Log.info("Logging in user: Complete");
 };
 
 /**
